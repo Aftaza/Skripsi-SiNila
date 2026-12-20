@@ -1,0 +1,4 @@
+percobaan,frames,skor,mqtt_satu_arah_ms,reinit_kamera_ms,capture_rata2_ms,preprocess_rata2_ms,invoke_rata2_ms,invoke_maks_ms,perintah_ke_frame1_ms,total_burst_ms
+1,20,RENDAH,72.5,6985,81,31,1301,1467,9424,40215
+2,20,RENDAH,169.6,3923,18,31,1252,1516,5569,34755
+3,20,RENDAH,186.1,3202,90,30,1257,1568,6328,35774

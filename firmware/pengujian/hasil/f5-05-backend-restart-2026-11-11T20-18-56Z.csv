@@ -1,0 +1,6 @@
+langkah,jam_utc,sesi,feeding_logs,appetite_logs,snapshot_records,catatan
+sebelum,2026-11-11T20:18:56.489Z,21,70,50,120,
+sesi_mulai,2026-11-11T20:18:56.819Z,22,70,50,120,session=b2e20783-787f-4550-a76c-7acfaa842677
+backend_stop,2026-11-11T20:19:05.090Z,22,71,50,120,
+backend_hidup,2026-11-11T20:20:06.520Z,22,71,50,120,
+sesi_terputus,2026-11-11T20:20:06.894Z,22,71,50,120,error dose=0 ended=2026-11-11 20:19:59.631

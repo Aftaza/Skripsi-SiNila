@@ -1,0 +1,341 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("operator")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model WaterQualityTelemetry {
+  id               String   @id @default(cuid())
+  nodeId           String   @map("node_id")
+  mq135Adc         Int?     @map("mq135_adc")
+  mq135Voltage     Float?   @map("mq135_voltage")
+  mq135Rs          Float?   @map("mq135_rs")
+  mq135Ratio       Float?   @map("mq135_ratio")
+  ammoniaPpm       Float?   @map("ammonia_ppm")
+  ammoniaStatus    String?  @map("ammonia_status")
+  phVoltage        Float?   @map("ph_voltage")
+  phValue          Float?   @map("ph_value")
+  temperatureValue Float?   @map("temperature_value")
+  boxTemperature   Float?   @map("box_temperature")
+  turbidityAdc     Int?     @map("turbidity_adc")
+  turbidityVoltage Float?   @map("turbidity_voltage")
+  turbidityStatus  String?  @map("turbidity_status")
+  waterLevel       Float?   @map("water_level")
+  valveIsiStatus   Boolean? @map("valve_isi_status")
+  valveKurasStatus Boolean? @map("valve_kuras_status")
+  waterMode        String?  @map("water_mode")
+  statusKolam      String?  @map("status_kolam")
+  phAgeSec         Float?   @map("ph_age_sec")
+  phSettled        Boolean? @map("ph_settled")
+  samplingState    String?  @map("sampling_state")
+  samplingMode     String?  @map("sampling_mode")
+  pumpFillStatus   Boolean? @map("pump_fill_status")
+  pumpDrainStatus  Boolean? @map("pump_drain_status")
+  // Phase 8: state machine kuras->isi node1 (IDLE|DRAINING|FILLING|ABORTED) + validitas sensor level
+  drainSeq         String?  @map("drain_seq")
+  waterLevelValid  Boolean? @map("water_level_valid")
+  recordedAt       DateTime @default(now()) @map("recorded_at")
+
+  @@index([recordedAt], name: "idx_wq_recorded_at")
+  @@index([nodeId], name: "idx_wq_node_id")
+  @@map("water_quality_telemetry")
+}
+
+model FeedingLog {
+  id              String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nodeId          String   @map("node_id")
+  feedAmount      Float?   @map("feed_amount")
+  feedLevel       Float?   @map("feed_level")
+  overrideStatus  Boolean? @default(false) @map("override_status")
+  durationSeconds Float?   @map("duration_seconds")
+  doEstimated     Float?   @map("do_estimated")
+  doStatus        String?  @map("do_status")
+  gatingPassed    Boolean? @map("gating_passed")
+  scheduleEnabled Boolean? @default(true) @map("schedule_enabled")
+  // null = heartbeat 30 detik (bukan pemberian pakan). Non-null = dispense nyata,
+  // isinya sekaligus pemicunya: 'schedule' | 'manual' | 'adaptive' | 'unconfirmed'.
+  // Node2 memakai satu topic untuk heartbeat dan konfirmasi dispense, jadi tanpa
+  // kolom ini setiap heartbeat terbaca sebagai pemberian pakan.
+  feedEvent       String?  @map("feed_event")
+  // Phase 9 — pembilang FCR. DIBEKUKAN saat insert (durationSeconds x
+  // systemSettings.feedGramPerSecond saat itu), BUKAN dihitung saat dibaca:
+  // rekalibrasi di tengah siklus tidak boleh mengubah gram sesi-sesi lampau.
+  // null = belum dikalibrasi (gramPerSecond 0) atau bukan dispense nyata.
+  feedGrams       Float?   @map("feed_grams")
+  recordedAt      DateTime @default(now()) @map("recorded_at")
+
+  @@index([feedEvent], name: "idx_feeding_logs_feed_event")
+  @@index([recordedAt], name: "idx_feeding_logs_recorded_at")
+  @@index([nodeId], name: "idx_feeding_logs_node_id")
+  @@map("feeding_logs")
+}
+
+model AppetiteLog {
+  id         String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nodeId     String    @map("node_id")
+  score      String
+  confidence Float?
+  sessionId  String?   @map("session_id")
+  probs      Float[]                            // Phase 7 — kosong utk baris lama
+  frames     Int?                                // Phase 7
+  edgeTau    Float?    @map("edge_tau")          // Phase 7
+  label      String?                             // Phase 7 — ground truth manual
+  labeledAt  DateTime? @map("labeled_at")         // Phase 7
+  recordedAt DateTime  @default(now()) @map("recorded_at")
+
+  @@index([recordedAt], name: "idx_appetite_log_recorded_at")
+  @@index([nodeId], name: "idx_appetite_log_node_id")
+  @@map("appetite_logs")
+}
+
+model LeftoverLog {
+  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nodeId           String   @map("node_id")
+  detected         Boolean
+  coveragePercent  Float?   @map("coverage_percent")
+  source           String?  @map("source")
+  snapshotFilename String?  @map("snapshot_filename")
+  metrics          Json?
+  recordedAt       DateTime @default(now()) @map("recorded_at")
+
+  @@index([recordedAt], name: "idx_leftover_log_recorded_at")
+  @@index([nodeId], name: "idx_leftover_log_node_id")
+  @@map("leftover_logs")
+}
+
+model FeedingSession {
+  id                   String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  sessionId            String    @unique @map("session_id")
+  nodeId               String    @map("node_id")
+  startedAt            DateTime  @default(now()) @map("started_at")
+  endedAt              DateTime? @map("ended_at")
+  doseCount            Int       @default(0) @map("dose_count")
+  totalDurationSeconds Float?    @map("total_duration_seconds")
+  stopReason           String?   @map("stop_reason")
+  metrics              Json?
+  // Phase 9 — baseline kontrafaktual: berapa dosis yang AKAN diberi jadwal tetap
+  // (= feedMaxDoses saat sesi mulai) vs yang benar-benar keluar. Selisihnya =
+  // penghematan pakan, bukti utama "efisiensi pakan" tanpa perlu kolam kedua.
+  cycleId              String?   @map("cycle_id") @db.Uuid
+  baselineDoses        Int?      @map("baseline_doses")
+  baselineGrams        Float?    @map("baseline_grams")
+  // Phase 10 — baseline kontrolan uji penghematan pakan (PLAN §3.1). Diturunkan
+  // otomatis dari settings.adaptiveStopEnabled saat sesi dibuat, bukan input pengguna.
+  mode                 String    @default("adaptive") @map("mode")
+
+  @@index([startedAt], name: "idx_feeding_session_started_at")
+  @@map("feeding_sessions")
+}
+
+model SnapshotRecord {
+  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nodeId           String   @map("node_id")
+  filename         String
+  filePath         String   @map("file_path")
+  mode             String
+  triggerReason    String?  @map("trigger_reason")
+  fileSize         Int?     @map("file_size")
+  sessionId        String?  @map("session_id")
+  phValue          Float?   @map("ph_value")
+  temperatureValue Float?   @map("temperature_value")
+  uploadedAt       DateTime @default(now()) @map("uploaded_at")
+
+  @@index([uploadedAt], name: "idx_snapshot_uploaded_at")
+  @@index([nodeId], name: "idx_snapshot_node_id")
+  @@map("snapshot_records")
+}
+
+model NodeStatus {
+  id         String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nodeId     String   @map("node_id")
+  status     String
+  recordedAt DateTime @default(now()) @map("recorded_at")
+
+  @@index([recordedAt], name: "idx_node_status_recorded_at")
+  @@index([nodeId], name: "idx_node_status_node_id")
+  @@map("node_status")
+}
+
+model SystemSettings {
+  id                             Int      @id @default(1)
+  feedMaxDistanceCm              Float    @default(9.0) @map("feed_max_distance_cm")
+  clarityInferenceEnabled        Boolean  @default(true) @map("clarity_inference_enabled")
+  leftoverInferenceEnabled       Boolean  @default(true) @map("leftover_inference_enabled")
+  claritySnapshotScheduleEnabled Boolean  @default(false) @map("clarity_snapshot_schedule_enabled")
+  // Phase 7 — kalibrasi ambang appetite (§3 PLAN Phase 7)
+  appetiteTau                    Float    @default(0.30)  @map("appetite_tau")
+  appetiteFreqHigh               Float    @default(0.60)  @map("appetite_freq_high")
+  appetiteFreqMed                Float    @default(0.30)  @map("appetite_freq_med")
+  // 180 frame x 1068 ms inferensi = ~3,2 menit, menutupi sebagian besar jendela
+  // makan 3-5 menit. Jeda 0: inferensi sendiri sudah jadi jeda alami (0,94 fps),
+  // jadi interval > 0 hanyalah waktu mati yang memperkecil cakupan sampling.
+  appetiteFrames                 Int      @default(180)   @map("appetite_frames")
+  appetiteIntervalMs             Int      @default(0)     @map("appetite_interval_ms")
+  leftoverCellThreshold          Float    @default(0.8)   @map("leftover_cell_threshold")
+  leftoverCoverageMin            Int      @default(1)     @map("leftover_coverage_min")
+  adaptiveFeedingEnabled         Boolean  @default(false) @map("adaptive_feeding_enabled")
+  feedDoseDurationS              Int      @default(3)     @map("feed_dose_duration_s")
+  feedMaxDoses                   Int      @default(5)     @map("feed_max_doses")
+  feedDoseGapS                   Int      @default(120)   @map("feed_dose_gap_s")
+  // Phase 9 — kalibrasi dispenser, pindah dari localStorage frontend ke DB.
+  // 0 = belum dikalibrasi; seluruh perhitungan gram/FCR harus menolak jalan.
+  feedGramPerSecond              Float     @default(0)    @map("feed_gram_per_second")
+  feedCalibratedAt               DateTime?                @map("feed_calibrated_at")
+  // Phase 10 — mode baseline terkontrol uji penghematan pakan (PLAN §3.1/§3.2).
+  // Default true/true = perilaku tanpa intervensi identik dengan sebelum Phase 10.
+  adaptiveStopEnabled            Boolean  @default(true)  @map("adaptive_stop_enabled")
+  doseSmoothingEnabled           Boolean  @default(true)  @map("dose_smoothing_enabled")
+  updatedAt                      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("system_settings")
+}
+
+model FeedingScheduleEntry {
+  id        Int      @id @default(autoincrement())
+  hour      Int
+  minute    Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([hour, minute])
+  @@map("feeding_schedule_entries")
+}
+
+model NodeCalibration {
+  nodeId       String   @id @map("node_id")
+  phV4         Float    @default(3.200) @map("ph_v4")
+  phV7         Float    @default(2.832) @map("ph_v7")
+  phV10        Float    @default(2.474) @map("ph_v10")
+  mq135R0      Float    @default(85.0)  @map("mq135_r0")
+  mq135Rl      Float    @default(10.0)  @map("mq135_rl")
+  tinggiSensor Float    @default(120.0) @map("tinggi_sensor")
+  mq135RegA    Float    @default(116.6020682)  @map("mq135_reg_a")
+  mq135RegB    Float    @default(-2.769034857) @map("mq135_reg_b")
+  mq135WarmupMs Int     @default(1800000) @map("mq135_warmup_ms")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("node_calibrations")
+}
+
+// Phase 8: threshold + timeout kuras/isi persisten, cermin NodeCalibration —
+// republish ke node1 saat online (mqttService.ts, blok yang sama dengan kalibrasi).
+model NodeThreshold {
+  nodeId         String   @id @map("node_id")
+  batasAtas      Float    @default(59.0)     @map("batas_atas")
+  batasBawah     Float    @default(50.0)     @map("batas_bawah")
+  batasNh3       Float    @default(1.5)      @map("batas_nh3")
+  batasKotor     Int      @default(18500)    @map("batas_kotor")
+  batasBersih    Int      @default(20000)    @map("batas_bersih")
+  timeoutIsiMs   Int      @default(3600000)  @map("timeout_isi_ms")
+  timeoutKurasMs Int      @default(1800000)  @map("timeout_kuras_ms")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("node_thresholds")
+}
+
+model WaterClarityLog {
+  id               String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  nodeId           String   @map("node_id")
+  status           String
+  clarityIndex     Float?   @map("clarity_index")
+  snapshotFilename String?  @map("snapshot_filename")
+  metrics          Json?
+  recordedAt       DateTime @default(now()) @map("recorded_at")
+
+  @@index([recordedAt], name: "idx_water_clarity_recorded_at")
+  @@index([nodeId],     name: "idx_water_clarity_node_id")
+  @@map("water_clarity_logs")
+}
+
+// Phase 6: jadwal burst snapshot kejernihan (mirror FeedingScheduleEntry)
+model ClarityScheduleEntry {
+  id        Int      @id @default(autoincrement())
+  hour      Int
+  minute    Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([hour, minute])
+  @@map("clarity_schedule_entries")
+}
+
+// ── Phase 9: analitik FCR ────────────────────────────────────────────────────
+// FCR = pakan / pertambahan biomassa. Pembilang dari feeding_logs.feed_grams,
+// penyebut dari biomass_samples + mortality_logs. Satu siklus = satu periode
+// uji; mode 'baseline' (jadwal tetap) vs 'adaptive' (loop CV) dibandingkan.
+
+model CultivationCycle {
+  id                 String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  name               String
+  fishType           String    @map("fish_type")               // nila | lele
+  mode               String                                    // baseline | adaptive
+  seedCount          Int       @map("seed_count")
+  initialWeightG     Float     @map("initial_weight_g")        // gram per ekor saat tebar
+  targetFcr          Float     @default(1.4) @map("target_fcr")
+  feedingRatePercent Float     @default(5)   @map("feeding_rate_percent")
+  startedAt          DateTime  @map("started_at")
+  endedAt            DateTime? @map("ended_at")                // null = siklus aktif
+  notes              String?
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  samples   BiomassSample[]
+  mortality MortalityLog[]
+
+  // Hanya boleh ada SATU siklus aktif. Partial unique index tak bisa
+  // diekspresikan Prisma — dibuat via SQL mentah di migration.
+  @@index([startedAt], name: "idx_cultivation_cycle_started_at")
+  @@map("cultivation_cycles")
+}
+
+model BiomassSample {
+  id           String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  cycleId      String   @map("cycle_id") @db.Uuid
+  sampledAt    DateTime @map("sampled_at")
+  fishCount    Int      @map("fish_count")       // berapa ekor ditimbang
+  totalWeightG Float    @map("total_weight_g")   // total gram sampel; rata2 = turunan
+  note         String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  cycle CultivationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+
+  @@index([cycleId, sampledAt], name: "idx_biomass_sample_cycle_at")
+  @@map("biomass_samples")
+}
+
+model MortalityLog {
+  id         String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  cycleId    String   @map("cycle_id") @db.Uuid
+  recordedAt DateTime @map("recorded_at")
+  deadCount  Int      @map("dead_count")
+  avgWeightG Float?   @map("avg_weight_g")       // opsional; koreksi penyebut FCR
+  cause      String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  cycle CultivationCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+
+  @@index([cycleId, recordedAt], name: "idx_mortality_cycle_at")
+  @@map("mortality_logs")
+}
+
+// Phase 6: penanda notif kuras sudah ditindaklanjuti untuk suatu hari WIB
+model DrainRecommendationAck {
+  id        Int      @id @default(autoincrement())
+  day       DateTime @unique @db.Date @map("day")
+  status    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("drain_recommendation_acks")
+}

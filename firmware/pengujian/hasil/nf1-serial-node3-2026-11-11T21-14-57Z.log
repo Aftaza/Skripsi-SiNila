@@ -1,0 +1,186 @@
+2026-11-11T21:14:57.753Z xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxets Jul 29 2019 12:21:46
+2026-11-11T21:14:57.753Z 
+2026-11-11T21:14:57.754Z rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+2026-11-11T21:14:57.755Z configsip: 0, SPIWP:0xee
+2026-11-11T21:14:57.756Z clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+2026-11-11T21:14:57.756Z mode:DIO, clock div:1
+2026-11-11T21:14:57.756Z load:0x3fff0030,len:4876
+2026-11-11T21:14:57.758Z ho 0 tail 12 room 4
+2026-11-11T21:14:57.760Z load:0x40078000,len:16532
+2026-11-11T21:14:57.762Z load:0x40080400,len:3500
+2026-11-11T21:14:57.763Z entry 0x400805b4
+2026-11-11T21:14:58.808Z 
+2026-11-11T21:14:58.812Z [Node3] SiNila Edge Vision Node booting...
+2026-11-11T21:14:58.814Z [UJI] reset reason: 1
+2026-11-11T21:14:58.816Z [UJI] CPU 240 MHz, XTAL 40 MHz
+2026-11-11T21:14:58.823Z [UJI] Firmware PENGUJIAN node3 -- ringkasan waktu ke sinila/test/node3/uji
+2026-11-11T21:14:59.493Z [Camera] OV2640 initialized (XGA JPEG), warm-up 5 frame dibuang
+2026-11-11T21:14:59.554Z [CV] Model 598 KB, arena used 200 / 400 KB, input 96x96x3 int8 (scale=1.0000 zp=-128)
+2026-11-11T21:14:59.560Z E (776) task_wdt: esp_task_wdt_init(517): TWDT already initialized
+2026-11-11T21:15:02.730Z [WiFi] Connecting......
+2026-11-11T21:15:02.733Z [WiFi] Connected: 192.168.8.102
+2026-11-11T21:15:02.789Z [MQTT] Connected, LWT registered
+2026-11-11T21:15:02.795Z [Node3] FreeRTOS tasks started
+2026-11-11T21:18:54.436Z [MQTT] CV appetite burst: 20 frames, interval 200ms
+2026-11-11T21:18:54.532Z [Appetite] Burst start: 20 frames, interval 200ms, session=1ec22823-d606-42bc-a7ed-a607cc172f55
+2026-11-11T21:18:54.732Z E (239938) gpio: gpio_install_isr_service(534): GPIO isr service already installed
+2026-11-11T21:18:57.939Z [UJI] WIFI_OFF 15 s (t=239203)
+2026-11-11T21:18:58.997Z [Camera] OV2640 initialized (XGA GRAYSCALE), warm-up 5 frame dibuang
+2026-11-11T21:19:00.412Z [CV] P(ikan)=0.023 preprocess=36ms invoke=1200ms
+2026-11-11T21:19:01.893Z [CV] P(ikan)=0.020 preprocess=39ms invoke=1157ms
+2026-11-11T21:19:03.313Z [CV] P(ikan)=0.023 preprocess=39ms invoke=1180ms
+2026-11-11T21:19:04.661Z [CV] P(ikan)=0.020 preprocess=19ms invoke=1129ms
+2026-11-11T21:19:06.048Z [CV] P(ikan)=0.016 preprocess=39ms invoke=1147ms
+2026-11-11T21:19:07.460Z [CV] P(ikan)=0.020 preprocess=39ms invoke=1172ms
+2026-11-11T21:19:08.888Z [CV] P(ikan)=0.020 preprocess=39ms invoke=1188ms
+2026-11-11T21:19:10.236Z [CV] P(ikan)=0.023 preprocess=19ms invoke=1129ms
+2026-11-11T21:19:11.627Z [CV] P(ikan)=0.020 preprocess=39ms invoke=1151ms
+2026-11-11T21:19:12.946Z [UJI] WIFI_ON (t=254210)
+2026-11-11T21:19:13.069Z [WiFi] Connecting[CV] P(ikan)=0.020 preprocess=39ms invoke=1203ms
+2026-11-11T21:19:14.498Z ...[CV] P(ikan)=0.016 preprocess=38ms invoke=1191ms
+2026-11-11T21:19:15.969Z ...
+2026-11-11T21:19:15.972Z [WiFi] Connected: 192.168.8.102
+2026-11-11T21:19:16.028Z [CV] P(ikan)=0.012 preprocess=39ms invoke=1290ms
+2026-11-11T21:19:17.194Z [MQTT] Connected, LWT registered
+2026-11-11T21:19:17.600Z [CV] P(ikan)=0.016 preprocess=19ms invoke=1352ms
+2026-11-11T21:19:19.130Z [CV] P(ikan)=0.020 preprocess=19ms invoke=1310ms
+2026-11-11T21:19:20.861Z [CV] P(ikan)=0.020 preprocess=20ms invoke=1510ms
+2026-11-11T21:19:22.284Z [CV] P(ikan)=0.023 preprocess=39ms invoke=1183ms
+2026-11-11T21:19:23.842Z [CV] P(ikan)=0.023 preprocess=19ms invoke=1339ms
+2026-11-11T21:19:25.387Z [CV] P(ikan)=0.016 preprocess=39ms invoke=1306ms
+2026-11-11T21:19:26.794Z [CV] P(ikan)=0.039 preprocess=41ms invoke=1165ms
+2026-11-11T21:19:28.379Z [CV] P(ikan)=0.020 preprocess=29ms invoke=1266ms
+2026-11-11T21:19:28.582Z E (273788) gpio: gpio_install_isr_service(534): GPIO isr service already installed
+2026-11-11T21:19:29.251Z [Camera] OV2640 initialized (XGA JPEG), warm-up 5 frame dibuang
+2026-11-11T21:19:29.254Z [Appetite] freq=0.00 (0/20) score=RENDAH conf=0.980
+2026-11-11T21:19:29.270Z [UJI] APPETITE 20 frame | reinit=4467 ms | rata2 capture=9 preprocess=32 invoke=1228 (maks 1510) ms | frame1=5977 ms | total=34818 ms | skor=RENDAH | heap_min=120796 psram_min=1385676
+2026-11-11T21:19:29.320Z [MQTT] Snapshot command received
+2026-11-11T21:19:29.560Z [UJI] Jepret foto selesai dalam: 2 ms | Ukuran: 34848 bytes | IR=1
+2026-11-11T21:19:29.704Z [Appetite] frame bukti P(ikan)=0.039 encode=436 ms jpeg=46104 B
+2026-11-11T21:19:29.967Z [Upload] HTTP response: 200
+2026-11-11T21:19:29.974Z [UJI] Upload foto ke backend selesai dalam: 404 ms | 35329 bytes | HTTP 200
+2026-11-11T21:19:29.975Z [Snapshot] upload OK
+2026-11-11T21:19:29.981Z [UJI] SNAPSHOT antre=35 ms capture=2 ms upload=404 ms total=651 ms
+2026-11-11T21:19:30.003Z [Upload] HTTP response: 200
+2026-11-11T21:19:30.009Z [UJI] Upload foto ke backend selesai dalam: 296 ms | 46590 bytes | HTTP 200
+2026-11-11T21:21:49.374Z [MQTT] CV appetite burst: 20 frames, interval 200ms
+2026-11-11T21:21:49.428Z [Appetite] Burst start: 20 frames, interval 200ms, session=1ec22823-d606-42bc-a7ed-a607cc172f55
+2026-11-11T21:21:49.627Z E (414831) gpio: gpio_install_isr_service(534): GPIO isr service already installed
+2026-11-11T21:21:54.251Z [Camera] OV2640 initialized (XGA GRAYSCALE), warm-up 5 frame dibuang
+2026-11-11T21:21:55.697Z [CV] P(ikan)=0.020 preprocess=35ms invoke=1232ms
+2026-11-11T21:21:57.200Z [CV] P(ikan)=0.012 preprocess=38ms invoke=1176ms
+2026-11-11T21:21:58.621Z [CV] P(ikan)=0.027 preprocess=37ms invoke=1184ms
+2026-11-11T21:22:00.098Z [CV] P(ikan)=0.023 preprocess=34ms invoke=1156ms
+2026-11-11T21:22:01.632Z [CV] P(ikan)=0.016 preprocess=37ms invoke=1296ms
+2026-11-11T21:22:03.238Z [CV] P(ikan)=0.020 preprocess=38ms invoke=1369ms
+2026-11-11T21:22:04.616Z [CV] P(ikan)=0.016 preprocess=19ms invoke=1158ms
+2026-11-11T21:22:06.083Z [CV] P(ikan)=0.016 preprocess=19ms invoke=1247ms
+2026-11-11T21:22:07.474Z [CV] P(ikan)=0.016 preprocess=36ms invoke=1154ms
+2026-11-11T21:22:09.067Z [CV] P(ikan)=0.027 preprocess=19ms invoke=1374ms
+2026-11-11T21:22:10.498Z [CV] P(ikan)=0.023 preprocess=44ms invoke=1187ms
+2026-11-11T21:22:12.075Z [CV] P(ikan)=0.016 preprocess=24ms invoke=1351ms
+2026-11-11T21:22:13.532Z [CV] P(ikan)=0.023 preprocess=37ms invoke=1220ms
+2026-11-11T21:22:14.984Z [CV] P(ikan)=0.023 preprocess=40ms invoke=1211ms
+2026-11-11T21:22:16.517Z [CV] P(ikan)=0.020 preprocess=41ms invoke=1292ms
+2026-11-11T21:22:18.264Z [CV] P(ikan)=0.012 preprocess=19ms invoke=1528ms
+2026-11-11T21:22:19.745Z [CV] P(ikan)=0.020 preprocess=33ms invoke=1246ms
+2026-11-11T21:22:21.218Z [CV] P(ikan)=0.023 preprocess=19ms invoke=1254ms
+2026-11-11T21:22:22.613Z [CV] P(ikan)=0.020 preprocess=31ms invoke=1164ms
+2026-11-11T21:22:24.029Z [CV] P(ikan)=0.016 preprocess=38ms invoke=1178ms
+2026-11-11T21:22:24.233Z E (449436) gpio: gpio_install_isr_service(534): GPIO isr service already installed
+2026-11-11T21:22:24.899Z [Camera] OV2640 initialized (XGA JPEG), warm-up 5 frame dibuang
+2026-11-11T21:22:24.904Z [Appetite] freq=0.00 (0/20) score=RENDAH conf=0.981
+2026-11-11T21:22:24.920Z [UJI] APPETITE 20 frame | reinit=4825 ms | rata2 capture=9 preprocess=31 invoke=1248 (maks 1528) ms | frame1=6325 ms | total=35530 ms | skor=RENDAH | heap_min=118052 psram_min=1385920
+2026-11-11T21:22:25.011Z [MQTT] Snapshot command received
+2026-11-11T21:22:25.234Z [UJI] Jepret foto selesai dalam: 0 ms | Ukuran: 37277 bytes | IR=1
+2026-11-11T21:22:25.398Z [Upload] HTTP response: 200
+2026-11-11T21:22:25.404Z [UJI] Upload foto ke backend selesai dalam: 154 ms | 37758 bytes | HTTP 200
+2026-11-11T21:22:25.406Z [Snapshot] upload OK
+2026-11-11T21:22:25.412Z [UJI] SNAPSHOT antre=21 ms capture=0 ms upload=154 ms total=392 ms
+2026-11-11T21:22:25.461Z [Appetite] frame bukti P(ikan)=0.027 encode=544 ms jpeg=48040 B
+2026-11-11T21:22:25.709Z [Upload] HTTP response: 200
+2026-11-11T21:22:25.716Z [UJI] Upload foto ke backend selesai dalam: 245 ms | 48526 bytes | HTTP 200
+2026-11-11T21:24:45.056Z [MQTT] CV appetite burst: 20 frames, interval 200ms
+2026-11-11T21:24:45.136Z [Appetite] Burst start: 20 frames, interval 200ms, session=1ec22823-d606-42bc-a7ed-a607cc172f55
+2026-11-11T21:24:45.335Z E (590538) gpio: gpio_install_isr_service(534): GPIO isr service already installed
+2026-11-11T21:24:47.436Z [Camera] OV2640 initialized (XGA GRAYSCALE), warm-up 5 frame dibuang
+2026-11-11T21:24:50.137Z [CV] P(ikan)=0.020 preprocess=37ms invoke=1224ms
+2026-11-11T21:24:51.724Z [CV] P(ikan)=0.023 preprocess=19ms invoke=1278ms
+2026-11-11T21:24:53.314Z [CV] P(ikan)=0.023 preprocess=40ms invoke=1262ms
+2026-11-11T21:24:54.778Z [CV] P(ikan)=0.012 preprocess=21ms invoke=1243ms
+2026-11-11T21:24:56.164Z [CV] P(ikan)=0.020 preprocess=28ms invoke=1157ms
+2026-11-11T21:24:57.805Z [CV] P(ikan)=0.027 preprocess=19ms invoke=1421ms
+2026-11-11T21:24:59.341Z [CV] P(ikan)=0.016 preprocess=41ms invoke=1206ms
+2026-11-11T21:25:00.856Z [CV] P(ikan)=0.023 preprocess=20ms invoke=1291ms
+2026-11-11T21:25:02.269Z [CV] P(ikan)=0.023 preprocess=37ms invoke=1176ms
+2026-11-11T21:25:03.694Z [CV] P(ikan)=0.020 preprocess=38ms invoke=1186ms
+2026-11-11T21:25:05.121Z [CV] P(ikan)=0.020 preprocess=37ms invoke=1189ms
+2026-11-11T21:25:06.662Z [CV] P(ikan)=0.020 preprocess=19ms invoke=1322ms
+2026-11-11T21:25:08.049Z [CV] P(ikan)=0.027 preprocess=29ms invoke=1157ms
+2026-11-11T21:25:09.589Z [CV] P(ikan)=0.016 preprocess=20ms invoke=1320ms
+2026-11-11T21:25:11.042Z [CV] P(ikan)=0.016 preprocess=40ms invoke=1213ms
+2026-11-11T21:25:12.647Z [CV] P(ikan)=0.035 preprocess=21ms invoke=1383ms
+2026-11-11T21:25:14.148Z [CV] P(ikan)=0.027 preprocess=41ms invoke=1171ms
+2026-11-11T21:25:15.764Z [CV] P(ikan)=0.020 preprocess=19ms invoke=1396ms
+2026-11-11T21:25:17.191Z [CV] P(ikan)=0.023 preprocess=37ms invoke=1189ms
+2026-11-11T21:25:18.624Z [CV] P(ikan)=0.023 preprocess=39ms invoke=1194ms
+2026-11-11T21:25:18.828Z E (624031) gpio: gpio_install_isr_service(534): GPIO isr service already installed
+2026-11-11T21:25:19.495Z [Camera] OV2640 initialized (XGA JPEG), warm-up 5 frame dibuang
+2026-11-11T21:25:19.500Z [Appetite] freq=0.00 (0/20) score=RENDAH conf=0.978
+2026-11-11T21:25:19.516Z [UJI] APPETITE 20 frame | reinit=2303 ms | rata2 capture=72 preprocess=30 invoke=1248 (maks 1421) ms | frame1=5083 ms | total=34444 ms | skor=RENDAH | heap_min=118208 psram_min=1385920
+2026-11-11T21:25:19.800Z [MQTT] Snapshot command received
+2026-11-11T21:25:19.978Z [Appetite] frame bukti P(ikan)=0.035 encode=465 ms jpeg=46256 B
+2026-11-11T21:25:20.008Z [UJI] Jepret foto selesai dalam: 1 ms | Ukuran: 38210 bytes | IR=1
+2026-11-11T21:25:20.801Z [Upload] HTTP response: 200
+2026-11-11T21:25:20.808Z [UJI] Upload foto ke backend selesai dalam: 789 ms | 38691 bytes | HTTP 200
+2026-11-11T21:25:20.810Z [Snapshot] upload OK
+2026-11-11T21:25:20.816Z [UJI] SNAPSHOT antre=5 ms capture=1 ms upload=789 ms total=1006 ms
+2026-11-11T21:25:20.839Z [Upload] HTTP response: 200
+2026-11-11T21:25:20.846Z [UJI] Upload foto ke backend selesai dalam: 858 ms | 46742 bytes | HTTP 200
+2026-11-11T21:25:43.218Z [UJI] WIFI_OFF 660 s (t=644478)
+2026-11-11T21:36:43.226Z [UJI] WIFI_ON (t=1304493)
+2026-11-11T21:36:46.253Z [WiFi] Connecting......
+2026-11-11T21:36:46.256Z [WiFi] Connected: 192.168.8.102
+2026-11-11T21:36:46.622Z [MQTT] Connected, LWT registered
+2026-11-11T21:40:28.972Z [MQTT] CV appetite burst: 20 frames, interval 200ms
+2026-11-11T21:40:29.071Z [Appetite] Burst start: 20 frames, interval 200ms, session=826b1470-d692-431b-9019-a54a27e5827e
+2026-11-11T21:40:29.270Z E (1534486) gpio: gpio_install_isr_service(534): GPIO isr service already installed
+2026-11-11T21:40:32.678Z [UJI] WIFI_OFF 15 s (t=1533951)
+2026-11-11T21:40:32.992Z [Camera] OV2640 initialized (XGA GRAYSCALE), warm-up 5 frame dibuang
+2026-11-11T21:40:34.404Z [CV] P(ikan)=0.020 preprocess=36ms invoke=1197ms
+2026-11-11T21:40:35.887Z [CV] P(ikan)=0.016 preprocess=38ms invoke=1161ms
+2026-11-11T21:40:37.303Z [CV] P(ikan)=0.020 preprocess=37ms invoke=1179ms
+2026-11-11T21:40:38.651Z [CV] P(ikan)=0.023 preprocess=19ms invoke=1129ms
+2026-11-11T21:40:40.083Z [CV] P(ikan)=0.016 preprocess=18ms invoke=1129ms
+2026-11-11T21:40:41.476Z [CV] P(ikan)=0.020 preprocess=38ms invoke=1155ms
+2026-11-11T21:40:42.889Z [CV] P(ikan)=0.020 preprocess=37ms invoke=1176ms
+2026-11-11T21:40:44.238Z [CV] P(ikan)=0.012 preprocess=19ms invoke=1129ms
+2026-11-11T21:40:45.622Z [CV] P(ikan)=0.016 preprocess=36ms invoke=1148ms
+2026-11-11T21:40:47.037Z [CV] P(ikan)=0.012 preprocess=38ms invoke=1176ms
+2026-11-11T21:40:47.697Z [UJI] WIFI_ON (t=1548971)
+2026-11-11T21:40:48.496Z [WiFi] Connecting.[CV] P(ikan)=0.016 preprocess=36ms invoke=1223ms
+2026-11-11T21:40:49.955Z ...[CV] P(ikan)=0.016 preprocess=39ms invoke=1219ms
+2026-11-11T21:40:51.219Z ...
+2026-11-11T21:40:51.222Z [WiFi] Connected: 192.168.8.102
+2026-11-11T21:40:51.397Z [CV] P(ikan)=0.020 preprocess=39ms invoke=1203ms
+2026-11-11T21:40:51.759Z [MQTT] Connected, LWT registered
+2026-11-11T21:40:53.038Z [CV] P(ikan)=0.020 preprocess=19ms invoke=1423ms
+2026-11-11T21:40:54.465Z [CV] P(ikan)=0.020 preprocess=37ms invoke=1189ms
+2026-11-11T21:40:55.972Z [CV] P(ikan)=0.027 preprocess=20ms invoke=1287ms
+2026-11-11T21:40:57.506Z [CV] P(ikan)=0.012 preprocess=41ms invoke=1202ms
+2026-11-11T21:40:59.298Z [CV] P(ikan)=0.027 preprocess=37ms invoke=1554ms
+2026-11-11T21:41:00.743Z [CV] P(ikan)=0.020 preprocess=37ms invoke=1208ms
+2026-11-11T21:41:02.249Z [CV] P(ikan)=0.027 preprocess=38ms invoke=1268ms
+2026-11-11T21:41:02.453Z E (1567670) gpio: gpio_install_isr_service(534): GPIO isr service already installed
+2026-11-11T21:41:03.119Z [Camera] OV2640 initialized (XGA JPEG), warm-up 5 frame dibuang
+2026-11-11T21:41:03.124Z [Appetite] freq=0.00 (0/20) score=RENDAH conf=0.981
+2026-11-11T21:41:03.140Z [UJI] APPETITE 20 frame | reinit=3923 ms | rata2 capture=9 preprocess=32 invoke=1217 (maks 1554) ms | frame1=5434 ms | total=34153 ms | skor=RENDAH | heap_min=121504 psram_min=1385760
+2026-11-11T21:41:03.584Z [Appetite] frame bukti P(ikan)=0.027 encode=447 ms jpeg=46355 B
+2026-11-11T21:41:03.689Z [MQTT] Snapshot command received
+2026-11-11T21:41:03.907Z [UJI] Jepret foto selesai dalam: 1 ms | Ukuran: 39219 bytes | IR=1
+2026-11-11T21:41:05.556Z [Upload] HTTP response: 200
+2026-11-11T21:41:05.563Z [UJI] Upload foto ke backend selesai dalam: 1964 ms | 46841 bytes | HTTP 200
+2026-11-11T21:41:06.285Z [Upload] HTTP response: 200
+2026-11-11T21:41:06.292Z [UJI] Upload foto ke backend selesai dalam: 2374 ms | 39700 bytes | HTTP 200
+2026-11-11T21:41:06.294Z [Snapshot] upload OK
+2026-11-11T21:41:06.300Z [UJI] SNAPSHOT antre=15 ms capture=1 ms upload=2374 ms total=2600 ms

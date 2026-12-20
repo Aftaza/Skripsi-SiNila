@@ -1,0 +1,31 @@
+# =====================================================================
+# SiNila MQTT ACL
+# Disusun dari src/services/mqttService.ts (TOPICS) — jangan ubah firmware.
+#
+# Bagian "default" (sebelum baris `user`) berlaku untuk klien ANONIM:
+#   node1/2/3 (firmware) dan frontend dashboard.
+# =====================================================================
+
+# --- ANONIM: boleh BACA semua topik sinila/ ---
+#   (node mendengarkan command-nya; dashboard menampilkan telemetri realtime)
+topic read sinila/#
+
+# --- ANONIM: boleh TULIS hanya data sensor & status node ---
+#   TIDAK ada izin tulis ke topik */command -> penyusup tak bisa picu aktuator.
+topic write sinila/node1/telemetry
+topic write sinila/node2/telemetry
+topic write sinila/node3/cv/appetite
+topic write sinila/node3/cv/leftover
+topic write sinila/node3/snapshot/done
+topic write sinila/node1/status
+topic write sinila/node2/status
+topic write sinila/node3/status
+# Uji meja alat (firmware/pengujian): event pewaktu node. Tidak dibaca backend.
+topic write sinila/test/#
+
+# =====================================================================
+# BACKEND (terautentikasi) — satu-satunya yang boleh publish command.
+# Username harus cocok dengan .env (MQTT_USERNAME) & file passwd.
+# =====================================================================
+user sinila_backend
+topic readwrite sinila/#

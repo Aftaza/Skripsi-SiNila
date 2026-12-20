@@ -1,0 +1,2 @@
+session_id,mulai_utc,selesai_utc,durasi_s,stop_reason,dosis,dosis_maks,pakan_g,dosis_maks_g,burst_diterima,skor_burst,p_maks_burst,reboot_atau_offline
+67e1ef6f-5e10-4078-abc3-e9f4946dfe4d,2026-11-11T20:28:57.745Z,2026-11-11T20:49:09.788Z,1215,max_cap,3,3,55.50,55.50,3,TINGGI|TINGGI|TINGGI,0.391|0.379|0.383,7

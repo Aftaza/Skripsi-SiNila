@@ -1,0 +1,43 @@
+{
+  "name": "sinila-be",
+  "version": "1.0.0",
+  "description": "Backend for SiNila IoT System",
+  "main": "dist/server.js",
+  "scripts": {
+    "start": "node dist/server.js",
+    "dev": "nodemon src/server.ts",
+    "build": "tsc",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "@types/archiver": "^7.0.0",
+    "archiver": "^7.0.1",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
+    "mqtt": "^5.7.0",
+    "multer": "^2.1.1",
+    "onnxruntime-node": "^1.27.0",
+    "pg": "^8.11.5",
+    "sharp": "^0.34.5",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.1.0",
+    "@types/node": "^20.12.7",
+    "@types/pg": "^8.11.6",
+    "@types/sharp": "^0.31.1",
+    "nodemon": "^3.1.0",
+    "prisma": "^5.22.0",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.4.5"
+  }
+}

@@ -1,0 +1,2718 @@
+openapi: 3.0.3
+info:
+  title: SiNila IoT API
+  description: |
+    Backend API for SiNila IoT System (Biofloc Pond Monitoring & Automation).
+
+    ## Usage
+    - **Docker (default):** Select server `http://localhost/api` — requests go through Nginx on port 80.
+    - **Local dev (no Docker):** Select server `http://localhost:3000/api` — direct to Express. Requires `npm run dev`.
+
+    ## Authentication
+    Most endpoints require a Bearer JWT token. Use `POST /auth/login` to obtain a token,
+    then click **Authorize** (🔒) and paste the token value in the Bearer field.
+  version: 2.0.0
+
+servers:
+  - url: http://localhost/api
+    description: Via Nginx (Docker — default)
+  - url: http://localhost:3000/api
+    description: Direct Express (local dev, requires port 3000 exposed)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid JWT token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              message: Invalid or expired token.
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    BadRequest:
+      description: Validation error or bad request body
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    GenericSuccess:
+      description: Successful request. The exact `data` shape is endpoint-specific and described in `api.md`.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              data: {}
+              meta:
+                $ref: '#/components/schemas/PaginatedMeta'
+              message:
+                type: string
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            message:
+              type: string
+            context:
+              type: string
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+
+    PaginatedMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 100
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          example: operator
+
+    WaterQualityTelemetry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nodeId:
+          type: string
+          example: node1
+        mq135Adc:
+          type: integer
+          nullable: true
+          example: 2048
+        mq135Voltage:
+          type: number
+          nullable: true
+          example: 0.256
+        mq135Rs:
+          type: number
+          nullable: true
+          example: 10.2
+        mq135Ratio:
+          type: number
+          nullable: true
+          example: 0.12
+        ammoniaPpm:
+          type: number
+          nullable: true
+          example: 0.45
+        ammoniaStatus:
+          type: string
+          enum: [BERSIH, TINGGI]
+          example: BERSIH
+        phVoltage:
+          type: number
+          nullable: true
+          example: 3.1
+        phValue:
+          type: number
+          nullable: true
+          example: 7.2
+        temperatureValue:
+          type: number
+          nullable: true
+          example: 28.4
+        boxTemperature:
+          type: number
+          nullable: true
+          example: 33.2
+        turbidityAdc:
+          type: integer
+          nullable: true
+          example: 2500
+        turbidityVoltage:
+          type: number
+          nullable: true
+          example: 0.31
+        turbidityStatus:
+          type: string
+          enum: [BERSIH, KOTOR]
+          example: BERSIH
+        waterLevel:
+          type: number
+          nullable: true
+          example: 42.0
+        valveIsiStatus:
+          type: boolean
+          example: false
+        valveKurasStatus:
+          type: boolean
+          example: false
+        waterMode:
+          type: string
+          enum: [AUTO, MANUAL]
+          example: AUTO
+        statusKolam:
+          type: string
+          enum: [NORMAL, WASPADA]
+          example: NORMAL
+        phAgeSec:
+          type: number
+          nullable: true
+        phSettled:
+          type: boolean
+          nullable: true
+        samplingState:
+          type: string
+          nullable: true
+        samplingMode:
+          type: string
+          nullable: true
+        pumpFillStatus:
+          type: boolean
+          nullable: true
+        pumpDrainStatus:
+          type: boolean
+          nullable: true
+        drainSeq:
+          type: string
+          nullable: true
+          description: State sequence kuras→isi, misalnya IDLE, DRAINING, FILLING, ABORTED.
+        waterLevelValid:
+          type: boolean
+          nullable: true
+        recordedAt:
+          type: string
+          format: date-time
+
+    FeedingLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nodeId:
+          type: string
+          example: node2
+        feedAmount:
+          type: number
+          example: 3
+        feedLevel:
+          type: number
+          example: 72.5
+          description: Persentase level pakan di silo (0-100%)
+        overrideStatus:
+          type: boolean
+          example: false
+        durationSeconds:
+          type: integer
+          example: 1
+        doEstimated:
+          type: number
+          example: 0.0
+        doStatus:
+          type: string
+          enum: [DO_AMAN, DO_RENDAH]
+          example: DO_AMAN
+        gatingPassed:
+          type: boolean
+          example: true
+        scheduleEnabled:
+          type: boolean
+          example: true
+        feedEvent:
+          type: string
+          nullable: true
+          enum: [schedule, manual, adaptive, unconfirmed]
+        feedGrams:
+          type: number
+          nullable: true
+          description: Estimasi massa dispense yang disimpan saat pencatatan; null jika belum terkalibrasi atau bukan event dispense.
+        recordedAt:
+          type: string
+          format: date-time
+
+    AppetiteLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nodeId:
+          type: string
+          example: node3
+        score:
+          type: string
+          enum: [TINGGI, SEDANG, RENDAH]
+          example: SEDANG
+        confidence:
+          type: number
+          nullable: true
+          example: 0.75
+        sessionId:
+          type: string
+          nullable: true
+        probs:
+          type: array
+          items:
+            type: number
+        frames:
+          type: integer
+          nullable: true
+        edgeTau:
+          type: number
+          nullable: true
+        label:
+          type: string
+          nullable: true
+          enum: [TINGGI, SEDANG, RENDAH]
+        labeledAt:
+          type: string
+          format: date-time
+          nullable: true
+        recordedAt:
+          type: string
+          format: date-time
+
+    LeftoverLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nodeId:
+          type: string
+          example: node3
+        detected:
+          type: boolean
+          example: false
+        coveragePercent:
+          type: number
+          nullable: true
+          example: 0.0
+        source:
+          type: string
+          nullable: true
+        snapshotFilename:
+          type: string
+          nullable: true
+        metrics:
+          type: object
+          nullable: true
+          properties:
+            cells:
+              type: array
+              items:
+                type: number
+            skipReason:
+              type: string
+          additionalProperties: true
+        recordedAt:
+          type: string
+          format: date-time
+
+    NodeStatus:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nodeId:
+          type: string
+          example: node1
+        status:
+          type: string
+          enum: [online, offline]
+          example: online
+        recordedAt:
+          type: string
+          format: date-time
+
+    SnapshotRecord:
+      type: object
+      properties:
+        snapshotId:
+          type: string
+          format: uuid
+        nodeId:
+          type: string
+          example: node3
+        filename:
+          type: string
+          example: 20260519T080000_node3.jpg
+        url:
+          type: string
+          example: http://localhost/uploads/snapshots/20260519T080000_node3.jpg
+        mode:
+          type: string
+          enum: [DAY, NIGHT]
+          example: DAY
+          description: API accepts DAY or NIGHT; current Node 3 firmware always uploads DAY regardless of IR LED enable state.
+        triggerReason:
+          type: string
+          nullable: true
+          enum: [manual, pre_feeding, post_feeding, clarity_burst]
+          example: manual
+        sessionId:
+          type: string
+          nullable: true
+          example: dataset_20260519
+        phValue:
+          type: number
+          nullable: true
+          example: null
+        temperatureValue:
+          type: number
+          nullable: true
+          example: null
+        uploadedAt:
+          type: string
+          format: date-time
+
+    FeedingScheduleEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        hour:
+          type: integer
+          minimum: 0
+          maximum: 23
+          example: 7
+        minute:
+          type: integer
+          minimum: 0
+          maximum: 59
+          example: 0
+
+    SystemSettings:
+      type: object
+      properties:
+        feedMaxDistanceCm:
+          type: number
+          example: 9.0
+          description: Jarak ultrasonik (cm) saat silo pakan penuh
+
+paths:
+  # ── Health ──────────────────────────────────────────────────────────
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Server health check
+      description: Returns server status. No authentication required. Also accessible at `/health` (outside /api prefix).
+      responses:
+        '200':
+          description: Server is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: OK
+                  message:
+                    type: string
+                    example: SiNila API is running
+
+  # ── Auth ─────────────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: operator@sinila.io
+                password:
+                  type: string
+                  minLength: 8
+                  example: secret123
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '409':
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login and obtain JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: operator@sinila.io
+                password:
+                  type: string
+                  example: secret123
+      responses:
+        '200':
+          description: Login successful — use returned token in Authorization header
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          token:
+                            type: string
+                            example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                          user:
+                            $ref: '#/components/schemas/User'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ── Telemetry ─────────────────────────────────────────────────────────
+  /telemetry/water-quality:
+    get:
+      tags:
+        - Telemetry
+      summary: Get water quality history (paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: query
+          description: Filter by node ID
+          schema:
+            type: string
+            example: node1
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+            example: '2025-05-01T00:00:00Z'
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+            example: '2025-05-19T23:59:59Z'
+      responses:
+        '200':
+          description: Paginated water quality data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/WaterQualityTelemetry'
+                      meta:
+                        $ref: '#/components/schemas/PaginatedMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /telemetry/water-quality/{nodeId}:
+    get:
+      tags:
+        - Telemetry
+      summary: Get latest water quality reading for a node
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: node1
+      responses:
+        '200':
+          description: Latest water quality data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/WaterQualityTelemetry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No data found for this node
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /telemetry/feeding:
+    get:
+      tags:
+        - Telemetry
+      summary: Get feeding log history (paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: query
+          schema:
+            type: string
+            example: node2
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Paginated feeding log data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/FeedingLog'
+                      meta:
+                        $ref: '#/components/schemas/PaginatedMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /telemetry/feeding/{nodeId}:
+    get:
+      tags:
+        - Telemetry
+      summary: Get latest feeding log for a node
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: node2
+      responses:
+        '200':
+          description: Latest feeding log
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/FeedingLog'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No data found for this node
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /telemetry/appetite:
+    get:
+      tags:
+        - Telemetry
+      summary: Get appetite classification history (paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: query
+          schema:
+            type: string
+            example: node3
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Paginated appetite log data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/AppetiteLog'
+                      meta:
+                        $ref: '#/components/schemas/PaginatedMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /telemetry/appetite/{nodeId}:
+    get:
+      tags:
+        - Telemetry
+      summary: Get latest appetite classification for a node
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: node3
+      responses:
+        '200':
+          description: Latest appetite data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AppetiteLog'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /telemetry/leftover:
+    get:
+      tags:
+        - Telemetry
+      summary: Get leftover detection history (paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: query
+          schema:
+            type: string
+            example: node3
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Paginated leftover log data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/LeftoverLog'
+                      meta:
+                        $ref: '#/components/schemas/PaginatedMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /telemetry/leftover/{nodeId}:
+    get:
+      tags:
+        - Telemetry
+      summary: Get latest leftover detection for a node
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: node3
+      responses:
+        '200':
+          description: Latest leftover data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LeftoverLog'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /telemetry/node-status:
+    get:
+      tags:
+        - Telemetry
+      summary: Get node connectivity history (paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: query
+          schema:
+            type: string
+            example: node1
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 100
+      responses:
+        '200':
+          description: Paginated node status history
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/NodeStatus'
+                      meta:
+                        $ref: '#/components/schemas/PaginatedMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Snapshot ──────────────────────────────────────────────────────────
+  /snapshot/:
+    get:
+      tags:
+        - Snapshot
+      summary: List snapshots (paginated)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: query
+          schema:
+            type: string
+            example: node3
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: sessionId
+          in: query
+          schema:
+            type: string
+            example: dataset_20260519
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            maximum: 500
+      responses:
+        '200':
+          description: Paginated snapshot list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SnapshotRecord'
+                      meta:
+                        $ref: '#/components/schemas/PaginatedMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /snapshot/download-zip:
+    get:
+      tags:
+        - Snapshot
+      summary: Download snapshots as ZIP archive
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: query
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: ZIP file containing matching JPEG snapshots
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /snapshot/upload:
+    post:
+      tags:
+        - Snapshot
+      summary: Upload JPEG snapshot from Node 3 (no auth)
+      description: |
+        Called by ESP32-CAM Node 3 after capturing a frame. No JWT required.
+        Normal uploads create a snapshot record. When `session_id` is present and can be
+        matched to Node 3's completion message, backend publishes record metadata to
+        `sinila/node3/snapshot/ready`.
+        A `session_id` beginning `clarity-` selects the clarity-burst path and returns
+        `clarity_burst: true`. Only frames whose ID matches a still-active burst are analyzed
+        in memory; inactive or unknown burst IDs are ignored and do not create a snapshot
+        record. For an active burst, the last frame with a classification status is stored as
+        the representative snapshot when the burst is finalized.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+                - node_id
+                - mode
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JPEG image, max 2 MB
+                node_id:
+                  type: string
+                  example: node3
+                mode:
+                  type: string
+                  enum: [DAY, NIGHT]
+                  example: DAY
+                trigger:
+                  type: string
+                  enum: [manual, pre_feeding, post_feeding]
+                session_id:
+                  type: string
+                  example: dataset_20260519
+                ph_value:
+                  type: number
+                  example: 7.2
+                temperature_value:
+                  type: number
+                  example: 28.5
+                uploaded_at:
+                  type: string
+                  format: date-time
+                  description: Optional upload timestamp; defaults to backend receipt time.
+      responses:
+        '200':
+          description: Normal snapshot saved, or clarity-burst path acknowledged. A prefixed but inactive/unknown burst ID is ignored and still receives the clarity-burst response.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - allOf:
+                      - $ref: '#/components/schemas/SuccessResponse'
+                      - type: object
+                        properties:
+                          data:
+                            type: object
+                            properties:
+                              snapshot_id:
+                                type: string
+                                format: uuid
+                              filename:
+                                type: string
+                              uploadedAt:
+                                type: string
+                                format: date-time
+                  - allOf:
+                      - $ref: '#/components/schemas/SuccessResponse'
+                      - type: object
+                        properties:
+                          data:
+                            type: object
+                            required: [clarity_burst]
+                            properties:
+                              clarity_burst:
+                                type: boolean
+                                example: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  # ── Control — Node 1 ─────────────────────────────────────────────────
+  /control/valve:
+    post:
+      tags:
+        - Control — Node 1
+      summary: Open/close solenoid valves ISI and KURAS (Node 1)
+      description: |
+        Publishes MQTT command to `sinila/node1/valve/command`.
+        Both valves are NC (Normally Closed) — failsafe on power loss.
+        A single-valve command closes the other valve first. If both `open_isi` and
+        `open_kuras` are true, firmware intentionally opens both for siphon mode.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nodeId
+                - open_isi
+                - open_kuras
+              properties:
+                nodeId:
+                  type: string
+                  example: node1
+                open_isi:
+                  type: boolean
+                  description: true = open fill valve
+                  example: true
+                open_kuras:
+                  type: boolean
+                  description: true = open drain valve
+                  example: false
+      responses:
+        '200':
+          description: MQTT command published
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: 'Valve command sent: ISI=OPEN, KURAS=CLOSE'
+                          nodeId:
+                            type: string
+                            example: node1
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/mode:
+    post:
+      tags:
+        - Control — Node 1
+      summary: Set water level mode AUTO/MANUAL (Node 1)
+      description: Publishes MQTT command to `sinila/node1/mode/command`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nodeId
+                - mode
+              properties:
+                nodeId:
+                  type: string
+                  example: node1
+                mode:
+                  type: string
+                  enum: [AUTO, MANUAL]
+                  example: AUTO
+      responses:
+        '200':
+          description: MQTT command published
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: 'Mode command sent: AUTO'
+                          nodeId:
+                            type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/threshold:
+    post:
+      tags:
+        - Control — Node 1
+      summary: Set operational thresholds at runtime (Node 1)
+      description: Publishes MQTT command to `sinila/node1/threshold/command`. Overrides compiled defaults.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nodeId
+                - batas_atas
+                - batas_bawah
+                - batas_nh3
+                - batas_kotor
+                - batas_bersih
+                - timeout_isi_ms
+                - timeout_kuras_ms
+              properties:
+                nodeId:
+                  type: string
+                  example: node1
+                batas_atas:
+                  type: number
+                  minimum: 0
+                  maximum: 110
+                  example: 71.0
+                batas_bawah:
+                  type: number
+                  minimum: 0
+                  maximum: 110
+                  example: 55.0
+                batas_nh3:
+                  type: number
+                  minimum: 0
+                  maximum: 10
+                  example: 0.15
+                batas_kotor:
+                  type: integer
+                  minimum: 0
+                  maximum: 32767
+                  example: 18500
+                batas_bersih:
+                  type: integer
+                  minimum: 0
+                  maximum: 32767
+                  example: 20000
+                timeout_isi_ms:
+                  type: integer
+                  minimum: 60000
+                  maximum: 21600000
+                  example: 3600000
+                timeout_kuras_ms:
+                  type: integer
+                  minimum: 60000
+                  maximum: 21600000
+                  example: 1800000
+      responses:
+        '200':
+          description: MQTT command published
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: Threshold command sent
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Control — Node 2 ─────────────────────────────────────────────────
+  /control/feeding/override:
+    post:
+      tags:
+        - Control — Node 2
+      summary: Skip next scheduled feeding (Node 2)
+      description: Publishes MQTT command to `sinila/node2/feed/command`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nodeId
+                - override
+              properties:
+                nodeId:
+                  type: string
+                  example: node2
+                override:
+                  type: boolean
+                  description: true = skip next schedule, false = cancel skip
+                  example: true
+                reason:
+                  type: string
+                  example: feed remaining detected by Node 3
+      responses:
+        '200':
+          description: MQTT command published
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: Feeding override ENABLED
+                          nodeId:
+                            type: string
+                          reason:
+                            type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/feeding/manual:
+    post:
+      tags:
+        - Control — Node 2
+      summary: Trigger manual feed outside schedule (Node 2)
+      description: Publishes MQTT command to `sinila/node2/feed/command` with manual_feed flag.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nodeId
+              properties:
+                nodeId:
+                  type: string
+                  example: node2
+      responses:
+        '200':
+          description: MQTT command published
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: Manual feed command sent
+                          nodeId:
+                            type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Manual feed rejected while a feeding session is active
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /control/feeding/duration:
+    post:
+      tags:
+        - Control — Node 2
+      summary: Set adaptive dispense duration (Node 2)
+      description: Publishes MQTT command to `sinila/node2/duration/command`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - duration_seconds
+              properties:
+                duration_seconds:
+                  type: integer
+                  minimum: 1
+                  maximum: 60
+                  example: 3
+                session_id:
+                  type: string
+                  example: 20260519T070000
+      responses:
+        '200':
+          description: MQTT command published
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: 'Feeding duration command sent: 3s'
+                          duration_seconds:
+                            type: integer
+                          session_id:
+                            type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/feeding/schedule:
+    post:
+      tags:
+        - Control — Node 2
+      summary: Enable or disable automatic feeding schedule (Node 2)
+      description: Publishes MQTT command to `sinila/node2/schedule/command`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - enabled
+              properties:
+                enabled:
+                  type: boolean
+                  example: true
+      responses:
+        '200':
+          description: MQTT command published
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: Feeding schedule ENABLED
+                          enabled:
+                            type: boolean
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/schedule:
+    get:
+      tags:
+        - Control — Node 2
+      summary: Get feeding schedule entries from database
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of schedule entries
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/FeedingScheduleEntry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags:
+        - Control — Node 2
+      summary: Replace all feeding schedule entries and sync to Node 2
+      description: |
+        Atomically replaces all schedule entries, then publishes to Node 2 via
+        `sinila/node2/schedule/times`. Maximum 8 entries.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - schedules
+              properties:
+                schedules:
+                  type: array
+                  maxItems: 8
+                  items:
+                    type: object
+                    required:
+                      - hour
+                      - minute
+                    properties:
+                      hour:
+                        type: integer
+                        minimum: 0
+                        maximum: 23
+                        example: 7
+                      minute:
+                        type: integer
+                        minimum: 0
+                        maximum: 59
+                        example: 0
+            example:
+              schedules:
+                - { hour: 7, minute: 0 }
+                - { hour: 12, minute: 30 }
+                - { hour: 18, minute: 0 }
+      responses:
+        '200':
+          description: Schedules updated and published to Node 2
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: Schedules updated and published to node2
+                          count:
+                            type: integer
+                            example: 3
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/camera/pantilt:
+    post:
+      tags:
+        - Control — Node 2
+      summary: Pan/Tilt camera servo (Node 2)
+      description: |
+        Publishes MQTT command to `sinila/node2/pantilt/command`.
+        Use debounce ≥200ms from UI to prevent command spam.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - pan_angle
+                - tilt_angle
+              properties:
+                pan_angle:
+                  type: integer
+                  minimum: 0
+                  maximum: 180
+                  example: 90
+                  description: Horizontal. 90 = center.
+                tilt_angle:
+                  type: integer
+                  minimum: 0
+                  maximum: 180
+                  example: 90
+                  description: Vertical. 90 = center.
+      responses:
+        '200':
+          description: MQTT command published
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: 'Pan/Tilt command sent: pan=90° tilt=90°'
+                          pan_angle:
+                            type: integer
+                          tilt_angle:
+                            type: integer
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Control — Settings ────────────────────────────────────────────────
+  /control/settings:
+    get:
+      tags:
+        - Control — Settings
+      summary: Get global system settings
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current system settings
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SystemSettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags:
+        - Control — Settings
+      summary: Update global system settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemSettings'
+            example:
+              feedMaxDistanceCm: 9.0
+      responses:
+        '200':
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SystemSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Control — Node 3 ─────────────────────────────────────────────────
+  /control/vision/snapshot:
+    post:
+      tags:
+        - Control — Node 3
+      summary: Request single JPEG snapshot from Node 3 camera
+      description: |
+        Publishes MQTT command to `sinila/node3/snapshot/command`.
+
+        Full flow: command → when `ir_led_enabled`, IR LED ON → 200 ms stabilization →
+        capture → IR LED OFF → HTTP POST to `/snapshot/upload` → backend saves + publishes
+        to `sinila/node3/snapshot/ready`. Current Node 3 firmware uploads `mode=DAY`.
+
+        Listen to `sinila/node3/snapshot/ready` via WebSocket to refresh gallery.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nodeId
+              properties:
+                nodeId:
+                  type: string
+                  example: node3
+                session_id:
+                  type: string
+                  example: 20260519T080000
+                inference_type:
+                  type: string
+                  enum: [clarity, leftover, appetite]
+      responses:
+        '200':
+          description: MQTT command published
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: Snapshot request sent
+                          nodeId:
+                            type: string
+                            example: node3
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/vision/ir-led:
+    post:
+      tags:
+        - Control — Node 3
+      summary: Set IR LED capture enable on Node 3 camera
+      description: |
+        Publishes `ir_led_enabled` to `sinila/node3/cv/control`. This controls whether
+        firmware illuminates the LED during capture; it is not a persistent GPIO-high
+        command. Firmware forces the GPIO low immediately after capture and before upload.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - enabled
+              properties:
+                enabled:
+                  type: boolean
+                  example: true
+      responses:
+        '200':
+          description: MQTT command published
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: IR LED ENABLED
+                          enabled:
+                            type: boolean
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/vision/dataset:
+    post:
+      tags:
+        - Control — Node 3
+      summary: Start backend-orchestrated snapshot batch from Node 3
+      description: |
+        Responds immediately, then the backend publishes `count` single-shot commands to
+        `sinila/node3/snapshot/command`, waiting `intervalMs` between commands. This REST
+        route does not publish `sinila/node3/dataset/command`; that topic is a separate
+        direct firmware batch interface. Each successful frame is available through
+        `GET /snapshot/?sessionId=<sessionId>` and is announced on `sinila/node3/snapshot/ready`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - count
+                - sessionId
+              properties:
+                count:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                  example: 10
+                intervalMs:
+                  type: integer
+                  minimum: 2000
+                  maximum: 30000
+                  default: 5000
+                  example: 5000
+                sessionId:
+                  type: string
+                  example: dataset_20260519
+      responses:
+        '200':
+          description: Dataset collection started
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          message:
+                            type: string
+                            example: "Dataset collection started: 10 frames"
+                          count:
+                            type: integer
+                          intervalMs:
+                            type: integer
+                          sessionId:
+                            type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Additional telemetry ────────────────────────────────────────────
+  /telemetry/water-quality/export:
+    get:
+      tags: [Telemetry]
+      summary: Export water-quality history as CSV
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: query
+          schema: { type: string }
+        - name: startDate
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+        - name: endDate
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: CSV file (maximum 50,000 rows)
+          content:
+            text/csv:
+              schema: { type: string }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /telemetry/inference:
+    get:
+      tags: [Telemetry]
+      summary: List combined appetite, clarity, and leftover inference history
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 100 }
+        - name: startDate
+          in: query
+          schema: { type: string, format: date-time }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /telemetry/actuator-log:
+    get:
+      tags: [Telemetry]
+      summary: List actuator state transitions derived from water telemetry
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 100 }
+        - name: startDate
+          in: query
+          schema: { type: string, format: date-time }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /snapshot/{filename}/inference:
+    get:
+      tags: [Snapshot]
+      summary: Get clarity and leftover inference results associated with a snapshot
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+
+  # ── Feeding sessions ─────────────────────────────────────────────────
+  /control/feeding-session/start:
+    post:
+      tags: [Control — Node 2]
+      summary: Start a feeding session
+      description: "`nodeId` is optional; the backend defaults it when omitted."
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nodeId: { type: string, example: node2 }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/feeding-session/stop:
+    post:
+      tags: [Control — Node 2]
+      summary: Request stop of the active feeding session
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: No active feeding session
+
+  /feeding-session/:
+    get:
+      tags: [Feeding Session]
+      summary: List feeding session history
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Additional controls ──────────────────────────────────────────────
+  /control/feeding/angle:
+    post:
+      tags: [Control — Node 2]
+      summary: Set dispenser servo angle
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dispense_angle]
+              properties:
+                dispense_angle: { type: integer, minimum: 0, maximum: 180 }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/threshold/{nodeId}:
+    get:
+      tags: [Control — Node 1]
+      summary: Read a node's persisted thresholds or defaults
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/node1/auto-drain:
+    post:
+      tags: [Control — Node 1]
+      summary: Start or cancel Node 1 drain-then-fill sequence
+      description: Firmware accepts a start command only in AUTO mode.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [start]
+              properties:
+                start: { type: boolean }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/node1/sampling:
+    post:
+      tags: [Control — Node 1]
+      summary: Update Node 1 pH sampling parameters
+      description: At least one property must be supplied. `samplesPerDay`, when given, is converted to an interval by the backend.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                samplesPerDay: { type: integer, minimum: 1, maximum: 720 }
+                rinseMs: { type: integer, minimum: 1000 }
+                fillMs: { type: integer, minimum: 1000 }
+                settleMs: { type: integer, minimum: 1000 }
+                readMaxMs: { type: integer, minimum: 1000 }
+                drainMs: { type: integer, minimum: 1000 }
+                intervalMs: { type: integer, minimum: 120000 }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/node1/pump:
+    post:
+      tags: [Control — Node 1]
+      summary: Control a sampling pump or resume automatic sampling mode
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [resume]
+                  properties:
+                    resume: { type: boolean, enum: [true] }
+                - type: object
+                  required: [pump, on]
+                  properties:
+                    pump: { type: string, enum: [fill, drain] }
+                    on: { type: boolean }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/cv/test-burst:
+    post:
+      tags: [Control — Node 3]
+      summary: Trigger a manual appetite CV burst for testing
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/appetite/burst-now:
+    post:
+      tags: [Control — Node 3]
+      summary: Request an appetite burst using stored frame settings
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /control/clarity/inference-now:
+    post:
+      tags: [Control — Node 3]
+      summary: Trigger a manual water-clarity burst
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Calibration ──────────────────────────────────────────────────────
+  /calibration/{nodeId}:
+    get:
+      tags: [Calibration]
+      summary: Read calibration values for a node
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Calibration]
+      summary: Update calibration values and publish them to the node
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: nodeId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                ph_v4: { type: number, minimum: 0, maximum: 5 }
+                ph_v7: { type: number, minimum: 0, maximum: 5 }
+                ph_v10: { type: number, minimum: 0, maximum: 5 }
+                mq135_r0: { type: number, minimum: 1, maximum: 500 }
+                mq135_rl: { type: number, minimum: 0.1, maximum: 100 }
+                tinggi_sensor: { type: number, minimum: 10, maximum: 300 }
+                mq135_reg_a: { type: number, minimum: 0.0001, maximum: 10000 }
+                mq135_reg_b: { type: number, minimum: -100, maximum: -0.0001 }
+                mq135_warmup_ms: { type: integer, minimum: 0, maximum: 7200000 }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Water clarity ────────────────────────────────────────────────────
+  /water-clarity/latest:
+    get:
+      tags: [Water Clarity]
+      summary: Read latest clarity result
+      parameters:
+        - name: nodeId
+          in: query
+          schema: { type: string, default: node3 }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+
+  /water-clarity/history:
+    get:
+      tags: [Water Clarity]
+      summary: Read paginated clarity history
+      parameters:
+        - name: nodeId
+          in: query
+          schema: { type: string }
+        - name: startDate
+          in: query
+          schema: { type: string, format: date-time }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date-time }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+
+  /water-clarity/drain-recommendation:
+    get:
+      tags: [Water Clarity]
+      summary: Read latest drain recommendation
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+
+  /water-clarity/drain-recommendation/ack:
+    post:
+      tags: [Water Clarity]
+      summary: Acknowledge a drain recommendation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [drained, false_positive] }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Inference and feeding settings ───────────────────────────────────
+  /settings/inference:
+    get:
+      tags: [Settings]
+      summary: Read inference settings
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+    put:
+      tags: [Settings]
+      summary: Update inference enable flags
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                clarityEnabled: { type: boolean }
+                leftoverEnabled: { type: boolean }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /clarity-schedule/:
+    get:
+      tags: [Clarity Schedule]
+      summary: Read clarity burst schedule
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+    put:
+      tags: [Clarity Schedule]
+      summary: Replace clarity burst schedule
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled, entries]
+              properties:
+                enabled: { type: boolean }
+                entries:
+                  type: array
+                  maxItems: 3
+                  items:
+                    type: object
+                    required: [hour, minute]
+                    properties:
+                      hour: { type: integer, minimum: 9, maximum: 15 }
+                      minute: { type: integer, minimum: 0, maximum: 59 }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /feeding-settings/:
+    get:
+      tags: [Feeding Settings]
+      summary: Read appetite, leftover, adaptive-feeding, and dispenser calibration settings
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+    put:
+      tags: [Feeding Settings]
+      summary: Update a subset of feeding/inference settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                appetite:
+                  type: object
+                  properties:
+                    tau: { type: number, minimum: 0.05, maximum: 0.95 }
+                    freqHigh: { type: number, minimum: 0.05, maximum: 1.0 }
+                    freqMed: { type: number, minimum: 0.05, maximum: 1.0 }
+                    frames: { type: integer, minimum: 1, maximum: 300 }
+                    intervalMs: { type: integer, minimum: 0, maximum: 5000 }
+                leftover:
+                  type: object
+                  properties:
+                    enabled: { type: boolean }
+                    cellThreshold: { type: number, minimum: 0.05, maximum: 0.99 }
+                    coverageMin: { type: integer, minimum: 1, maximum: 48 }
+                adaptiveFeeding:
+                  type: object
+                  properties:
+                    enabled: { type: boolean }
+                    doseDurationS: { type: integer, minimum: 1, maximum: 30 }
+                    maxDoses: { type: integer, minimum: 1, maximum: 20 }
+                    doseGapS: { type: integer, minimum: 10, maximum: 3600 }
+                    stopEnabled: { type: boolean }
+                    doseSmoothingEnabled: { type: boolean }
+                dispenser:
+                  type: object
+                  properties:
+                    gramPerSecond: { type: number, exclusiveMinimum: true, minimum: 0, maximum: 1000 }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Appetite calibration ─────────────────────────────────────────────
+  /appetite/bursts:
+    get:
+      tags: [Appetite]
+      summary: List appetite bursts for calibration
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 100 }
+        - name: labeled
+          in: query
+          schema: { type: string, enum: ['true', 'false'] }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+
+  /appetite/bursts/{id}/label:
+    put:
+      tags: [Appetite]
+      summary: Save or clear a manual appetite label
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label]
+              properties:
+                label:
+                  type: string
+                  nullable: true
+                  enum: [TINGGI, SEDANG, RENDAH]
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /appetite/sweep:
+    post:
+      tags: [Appetite]
+      summary: Evaluate a grid of appetite thresholds
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tau: { type: array, items: { type: number, minimum: 0.05, maximum: 0.95 } }
+                freqHigh: { type: array, items: { type: number, minimum: 0.05, maximum: 1.0 } }
+                freqMed: { type: array, items: { type: number, minimum: 0.05, maximum: 1.0 } }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ── Cultivation cycles and FCR ───────────────────────────────────────
+  /cycles/:
+    get:
+      tags: [Cultivation Cycles]
+      summary: List cultivation cycles
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+    post:
+      tags: [Cultivation Cycles]
+      summary: Create a cultivation cycle
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, fishType, mode, seedCount, initialWeightG]
+              properties:
+                name: { type: string, minLength: 1 }
+                fishType: { type: string, enum: [nila, lele] }
+                mode: { type: string, enum: [baseline, adaptive] }
+                seedCount: { type: integer, minimum: 1 }
+                initialWeightG: { type: number, exclusiveMinimum: true, minimum: 0 }
+                targetFcr: { type: number, minimum: 0.1, maximum: 5, default: 1.4 }
+                feedingRatePercent: { type: number, minimum: 0.1, maximum: 20, default: 5 }
+                startedAt: { type: string, format: date-time }
+                notes: { type: string }
+      responses:
+        '201':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cycles/active:
+    get:
+      tags: [Cultivation Cycles]
+      summary: Get the active cultivation cycle
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+
+  /cycles/comparison:
+    get:
+      tags: [Cultivation Cycles]
+      summary: Compare cycle-level feeding and growth metrics
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+
+  /cycles/{id}/close:
+    patch:
+      tags: [Cultivation Cycles]
+      summary: Close a cultivation cycle
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                endedAt: { type: string, format: date-time }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cycles/{id}/samples:
+    get:
+      tags: [Cultivation Cycles]
+      summary: List biomass samples for a cycle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+    post:
+      tags: [Cultivation Cycles]
+      summary: Add a biomass sample
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sampledAt, fishCount, totalWeightG]
+              properties:
+                sampledAt: { type: string, format: date-time }
+                fishCount: { type: integer, minimum: 1 }
+                totalWeightG: { type: number, exclusiveMinimum: true, minimum: 0 }
+                note: { type: string }
+      responses:
+        '201':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cycles/{id}/samples/{sampleId}:
+    delete:
+      tags: [Cultivation Cycles]
+      summary: Delete a biomass sample
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: sampleId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cycles/{id}/mortality:
+    get:
+      tags: [Cultivation Cycles]
+      summary: List mortality records for a cycle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+    post:
+      tags: [Cultivation Cycles]
+      summary: Add a mortality record
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recordedAt, deadCount]
+              properties:
+                recordedAt: { type: string, format: date-time }
+                deadCount: { type: integer, minimum: 1 }
+                avgWeightG: { type: number, exclusiveMinimum: true, minimum: 0 }
+                cause: { type: string }
+      responses:
+        '201':
+          $ref: '#/components/responses/GenericSuccess'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /cycles/{id}/fcr:
+    get:
+      tags: [Cultivation Cycles]
+      summary: Compute FCR, growth, and feeding metrics for a cycle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/GenericSuccess'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ── OTA ──────────────────────────────────────────────────────────────
+  /ota/firmware/{filename}:
+    get:
+      tags:
+        - OTA
+      summary: Download ESP32 firmware binary
+      description: |
+        Serves a firmware binary from the backend's configured firmware directory. No authentication required.
+        This is a file-download endpoint only; current firmware does not request or install OTA updates.
+      parameters:
+        - name: filename
+          in: path
+          required: true
+          description: Firmware filename
+          schema:
+            type: string
+            example: node1-water.bin
+      responses:
+        '200':
+          description: Firmware binary file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '404':
+          $ref: '#/components/responses/NotFound'

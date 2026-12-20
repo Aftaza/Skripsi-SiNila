@@ -1,0 +1,7 @@
+2026-11-11T20:28:57.735Z node3 offline (LWT)
+2026-11-11T20:29:52.148Z REBOOT: [Node3] SiNila Edge Vision Node booting...
+2026-11-11T20:29:52.148Z REBOOT: [UJI] reset reason: 1
+2026-11-11T20:30:02.167Z node3 offline (LWT)
+2026-11-11T20:30:45.279Z REBOOT: [Node3] SiNila Edge Vision Node booting...
+2026-11-11T20:30:45.281Z REBOOT: [UJI] reset reason: 1
+2026-11-11T20:30:57.806Z node3 offline (LWT)

@@ -1,0 +1,9 @@
+{
+  "additionalFiles": "../../../../../..,../../../../../..,../..,../..,../..,../..,../..,../..,../..,../..",
+  "compiler.optimization_flags": "-Os",
+  "customBuildProperties": "",
+  "fqbn": "esp32:esp32:esp32",
+  "hardwareFolders": "/home/aftaza/.arduino15/packages/esp32/hardware/esp32/3.3.12,/home/aftaza/.arduino15/packages/esp32/hardware/esp32/3.3.12",
+  "otherLibrariesFolders": "/home/aftaza/Arduino/libraries",
+  "sketchLocation": "/home/aftaza/project/workspace/Skripsi-Sinila/firmware/node1-water/node1-water"
+}

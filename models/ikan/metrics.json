@@ -1,0 +1,41 @@
+{
+  "preset": "transfer",
+  "config": {
+    "ALPHA": 0.35,
+    "CHANNELS": 3,
+    "IMG_SIZE": 96,
+    "GLOBAL_BATCH": 32,
+    "WEIGHTS": "imagenet"
+  },
+  "device": "GPU",
+  "dataset": {
+    "train": 801,
+    "val": 172,
+    "test": 172
+  },
+  "test_metrics": {
+    "ikan": {
+      "precision": 0.359,
+      "recall": 0.922,
+      "f1": 0.516,
+      "threshold": 0.3,
+      "n_pos": 51
+    }
+  },
+  "thresholds": {
+    "ikan": 0.3
+  },
+  "int8_vs_float_mean_abs_prob": 0.0674,
+  "quantization": "PTQ (dikirim); QAT dijalankan sbg ablasi model_int8_qat.tflite (lebih buruk di data kecil)",
+  "hardneg_oversample": 2,
+  "tflite_int8_bytes": 613360,
+  "tensor_arena_kb_measured": 200,
+  "tensor_arena_kb_peak_activations": 135,
+  "tensor_arena_kb_firmware_setting": 400,
+  "tensor_arena_note": "200 KB = TERUKUR di hardware, arena_used_bytes() dari log boot ESP32-CAM 2026-07-28 ('[CV] Model 598 KB, arena used 200 / 400 KB'). 135 KB = puncak tensor aktivasi saja (lifetime planning atas graf tflite); selisih 65 KB = tensor persisten + scratch buffer + metadata + padding alignment. Firmware set CV_TENSOR_ARENA_KB=400 di PSRAM (config.h:31) -- headroom 2x, sengaja tidak diketatkan karena PSRAM 4 MB tak diperebutkan siapa pun. PEMBANDING: arena Edge Impulse 247808 B = 242 KB, jadi v3 justru 42 KB LEBIH HEMAT. Field lama 'tensor_arena_kb_estimate': 1038 DIHAPUS 2026-07-27: heuristik ukuran-file dari scripts/build_quantize_notebook.py:202 (bytes/1024*1.4+200), tak pernah diukur dan tak pernah dipakai firmware.",
+  "loss": {
+    "type": "binary_focal",
+    "gamma": 2.0
+  },
+  "note": "Test 130 frame (cv_v3, dedup dHash<=4, split per sesi) -> metrik indikatif."
+}

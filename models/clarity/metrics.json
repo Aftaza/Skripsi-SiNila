@@ -1,0 +1,60 @@
+{
+  "dataset": "clarity_v1",
+  "n_train": 2170,
+  "n_val": 465,
+  "n_test": 465,
+  "arch": "MobileNetV2 a=0.35 160x160 transfer+finetune",
+  "label_semantics": "output sigmoid = P(bersih); clarityIndex = p*100",
+  "threshold_p_bersih": 0.43499999999999994,
+  "test_roc_auc": 0.9998,
+  "test_confusion_matrix": [
+    [
+      230,
+      3
+    ],
+    [
+      1,
+      231
+    ]
+  ],
+  "test_report": {
+    "keruh": {
+      "precision": 0.9956709956709957,
+      "recall": 0.9871244635193133,
+      "f1-score": 0.9913793103448276,
+      "support": 233.0
+    },
+    "bersih": {
+      "precision": 0.9871794871794872,
+      "recall": 0.9956896551724138,
+      "f1-score": 0.9914163090128756,
+      "support": 232.0
+    },
+    "accuracy": 0.9913978494623656,
+    "macro avg": {
+      "precision": 0.9914252414252415,
+      "recall": 0.9914070593458635,
+      "f1-score": 0.9913978096788516,
+      "support": 465.0
+    },
+    "weighted avg": {
+      "precision": 0.9914343720795336,
+      "recall": 0.9913978494623656,
+      "f1-score": 0.9913977698953375,
+      "support": 465.0
+    }
+  },
+  "test_zona_ragu_35_55_pct": 0.4,
+  "onnx_max_abs_diff_vs_keras": 3.5762786865234375e-07,
+  "onnx_input": {
+    "name": "image",
+    "shape": [
+      1,
+      160,
+      160,
+      3
+    ],
+    "dtype": "float32",
+    "range": "0-255 RGB (Rescaling in-graph)"
+  }
+}

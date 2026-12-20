@@ -1,0 +1,2 @@
+skenario,session_id,wifi_off_utc,wifi_off_s,mulai_utc,selesai_utc,stop_reason,dosis,appetite_per_dosis,mqtt_tersambung_lagi_utc
+A_putus_15s_tengah_burst,826b1470-d692-431b-9019-a54a27e5827e,2026-11-11T21:40:31.842Z,15,2026-11-11T21:38:28.834Z,2026-11-11T21:41:23.376Z,appetite_low,1,RENDAH,2026-11-11T21:40:51.759Z

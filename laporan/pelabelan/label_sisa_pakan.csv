@@ -1,0 +1,54 @@
+kode,pelet_terlihat,lokasi_pelet,kualitas_foto,catatan,sel_pelet
+A001,ya,tepi kiri,jelas,,r3c0 r4c0
+A002,ya,tepi kiri,keruh,hanya terlihat 1 atau 2,r4c0
+A003,tidak,,keruh,tidak terlihat,
+A004,tidak,,keruh,tidak terlihat,
+A005,ya,tepi kiri,jelas,hanya sedikit,r1c0
+A006,ya,tepi kiri,jelas,hanya ada 1-2,r1c0 r2c0
+A007,ya,tepi kiri,jelas,hanya ada sedikit,r0c1 r1c0
+A008,tidak,,keruh,tidak ada,
+A009,ya,tepi kiri,jelas,Hanya ada sedikit,r1c0
+A010,tidak,,jelas,tidak ada,
+A011,ya,tepi kiri,jelas,hanya ada sedikit,r1c0 r2c0
+A012,ya,tepi kiri,jelas,hanya ada dikit,r0c1 r1c0 r2c0
+A013,ya,tepi kiri,jelas,hanya ada dikit,r1c1 r2c0
+A014,ya,tepi kiri,jelas,hanya ada dikit,r1c0 r3c0
+A015,tidak,,jelas,tidak ada,
+A016,tidak,,jelas,tidak ada,
+A017,tidak,,,tidak ada,
+A018,tidak,,,tidak ada,
+A019,tidak,,,tidak ada,
+A020,tidak,,,tidak ada,
+A021,ya,tepi kiri,,hanya ada dikit,r1c0 r2c0
+A022,tidak,,jelas,tidak ada,
+A023,ya,tepi kiri,keruh,,r0c0 r0c1 r1c0 r2c0 r3c0
+A024,tidak,,jelas,tidak ada,
+A025,ya,tepi kiri,jelas,hanya ada dikit,r0c1
+A026,ya,tepi kiri,keruh,,r0c0 r0c1 r1c0 r2c0 r3c0
+A027,ya,tepi kiri,jelas,hanya ada dikit,r2c0
+A028,ya,tersebar,jelas,,r4c1 r5c2
+A029,ya,tepi kiri,keruh,,r0c1 r1c0 r1c1 r2c0
+A030,ya,tepi kiri,keruh,,r0c1 r1c0 r2c0 r3c0 r4c0
+A031,ya,tepi kiri,jelas,hanya ada dikit,r1c0
+A032,tidak,,keruh,tidak ada,
+A033,tidak,,keruh,tidak ada,
+A034,ya,tepi kiri,keruh,,r0c0 r0c1 r1c0 r1c1 r2c0 r3c0
+A035,ya,tepi kiri,keruh,,r0c0 r0c1 r1c0 r1c1 r2c0 r2c1 r3c0 r3c1
+A036,tidak,,jelas,tidak ada,
+A037,ya,tepi kiri,jelas,tidak ada,r1c0
+A038,tidak,,jelas,tidak ada,
+A039,ya,tepi kiri,jelas,hanya ada dikit,r5c1
+A040,ya,tepi kiri,jelas,hanya ada dikit,r1c0 r1c1 r2c0
+A041,ya,tepi kiri,jelas,hanya ada dikit,r1c0
+A042,ya,tepi kiri,keruh,,r0c1 r1c0 r1c1 r2c0
+A043,ya,tepi kiri,keruh,,r0c0 r1c0 r2c0 r3c0
+A044,tidak,,,tidak ada,
+A045,tidak,,,tidak ada,
+A046,ya,tepi kiri,jelas,sedikit tapi ikan menyambar,r1c0 r1c1
+A047,ya,tepi kiri,keruh,,r0c0 r0c1 r1c0 r2c0 r3c0 r4c0 r5c0
+A048,tidak,,jelas,tidak ada,
+A049,ya,tepi kiri,keruh,,r0c1 r1c0 r2c0 r2c1 r3c0
+A050,ya,tepi kiri,keruh,hanya ada dikit tapi ikan muncul,r0c1 r1c0
+A051,ya,tepi kiri,jelas,hanya ada dikit,r2c0 r4c1
+A052,ya,tepi kiri,keruh,,r0c0 r0c1 r1c0 r1c1 r2c0 r3c0
+A053,tidak,,jelas,tidak ada,

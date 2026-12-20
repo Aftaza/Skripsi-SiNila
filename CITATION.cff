@@ -1,0 +1,40 @@
+# Setelah artikel jurnal terbit: tambahkan blok `preferred-citation` yang merujuk artikel itu.
+cff-version: 1.2.0
+message: "Bila memakai perangkat lunak SiNila, mohon sitasi sesuai keterangan berikut. Dataset dan aset data memiliki lisensi terpisah yang dijelaskan di README dan direktori masing-masing."
+type: software
+title: "SiNila: kode sumber, model, dan dataset smart feeder dan pengelolaan kejernihan air berbasis computer vision untuk budidaya ikan nila"
+authors:
+  - given-names: "M. Alfian"
+    family-names: "Taftazani"
+    affiliation: "Program Studi Teknik Komputer, Fakultas Ilmu Komputer, Universitas Brawijaya"
+  - given-names: "Rafi Alutfi"
+    family-names: "Zulfikar"
+    affiliation: "Program Studi Teknik Komputer, Fakultas Ilmu Komputer, Universitas Brawijaya"
+# Lisensi untuk perangkat lunak; dataset dan aset data dilisensikan terpisah.
+license: Apache-2.0
+keywords:
+  - akuakultur
+  - ikan nila
+  - computer vision
+  - IoT
+  - ESP32
+  - TinyML
+references:
+  - type: thesis
+    title: "Smart Feeder Automation dengan Computer Vision untuk Penghematan Pakan pada Budidaya Ikan Nila"
+    authors:
+      - given-names: "M. Alfian"
+        family-names: "Taftazani"
+    thesis-type: "Skripsi"
+    institution:
+      name: "Universitas Brawijaya"
+    year: 2026
+  - type: thesis
+    title: "Rancang Bangun Smart Water Exchange System Berbasis Computer Vision dan Sensor Ultrasonik HC-SR04 untuk Budidaya Ikan Nila"
+    authors:
+      - given-names: "Rafi Alutfi"
+        family-names: "Zulfikar"
+    thesis-type: "Skripsi"
+    institution:
+      name: "Universitas Brawijaya"
+    year: 2026
